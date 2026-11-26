@@ -2,7 +2,11 @@
 
 Every move is refereed by python-chess, so this also checks legality,
 notation and game-end detection.  Usage:
-    python3 tools/match.py LEVEL STOCKFISH_ELO GAMES [SEED]
+    python3 tools/match.py LEVEL STOCKFISH_ELO GAMES [SEED] [STOCKFISH_SECONDS]
+
+LEVEL counts from 0.  Stockfish gets 0.2 s a move unless told otherwise; its
+rating limiter is calibrated for slower games, so give it a second or more
+when measuring the top levels.
 """
 import os
 import random
@@ -16,6 +20,7 @@ import chengine as E
 import chrules as R
 
 SF = "/usr/games/stockfish"
+SECONDS = float(sys.argv[5]) if len(sys.argv) > 5 else 0.2
 
 
 def to_uci(m, pr):
@@ -39,7 +44,7 @@ def game(level, elo, bot_white, sf):
         if ref.turn == bot_white:
             m, pr = R.bot(level), 5
         else:
-            m, pr = from_uci(sf.play(ref, chess.engine.Limit(time=0.2)).move.uci())
+            m, pr = from_uci(sf.play(ref, chess.engine.Limit(time=SECONDS)).move.uci())
         want = ref.san(chess.Move.from_uci(to_uci(m, pr)))
         ref.push_uci(to_uci(m, pr))
         R.play(m, pr)
@@ -61,4 +66,5 @@ if __name__ == "__main__":
     for g in range(games):
         pts += game(level, elo, g % 2 == 0, sf)
     sf.quit()
-    print("level %d (%s) vs Stockfish %d: %.1f / %d" % (level + 1, R.LEVELS[level][0], elo, pts, games))
+    print("level %d (%s) vs Stockfish %d at %.1f s/move: %.1f / %d"
+          % (level + 1, R.LEVELS[level][0], elo, SECONDS, pts, games))

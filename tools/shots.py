@@ -18,9 +18,9 @@ RUNS = (
     FRIEND + ["exe"] + ITALIAN + ["f3", "shot:board2d"],
     FRIEND + ["down", "down", "right", "exe"] + ITALIAN + ["f3", "shot:board3d"],
     FRIEND + ["exe"] + "e2 e4 e7 e5 f1 c4 b8 c6 d1 h5 g8 f6 h5 f7".split() + ["shot:mate"],
-    # Level 6 as White: a few book moves, then it has to think.
-    ["exe", "e2", "e4", "think:t1", "g1", "f3", "think:t2", "f1", "c4", "think:t3", "d2", "d3", "think:t4",
-     "b1", "c3", "think:t5", "c1", "e3", "think:t6", "h2", "h3", "think:t7"],
+    # Against level 5 with a London set-up: a few book moves, then it has to think.
+    ["exe", "d2", "d4", "think:t1", "g1", "f3", "think:t2", "c1", "f4", "think:t3", "e2", "e3", "think:t4",
+     "f1", "d3", "think:t5", "c2", "c3", "think:t6", "b1", "d2", "think:t7", "h2", "h3", "think:t8"],
 )
 
 if __name__ == "__main__":

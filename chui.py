@@ -9,11 +9,12 @@ N0, N1, N2, N3 = 91, 81, 82, 83
 KEYS = (UP, DOWN, LEFT, RIGHT, OK, EXE, DEL, N0, N1, N2, N3)
 OPTS = (("Opponent", ("Computer", "Friend")), ("Level", [n[0] for n in LEVELS]),
         ("Play as", ("White", "Black", "Random")), ("View", ("2D", "3D")))
-# Ratings are from test matches against rating-limited Stockfish; times are estimates.
-INFO = ("Just learning the moves. Instant.", "Leaves pieces hanging. Instant.",
-        "Spots simple tactics. About a second.", "A steady casual player. A few seconds.",
-        "Rated about 1500. 5 to 10 seconds.", "Rated about 1700. 15 to 30 seconds.",
-        "Rated about 1900. About a minute.", "Rated about 2000. A few minutes.")
+# Ratings come from test matches against rating-limited Stockfish; the times
+# are estimates, since the calculator has no clock to measure them with.
+INFO = ("Still learning. Moves instantly.", "Misses threats. About a second.",
+        "About 1200. A second or two.", "About 1400. A few seconds a move.",
+        "About 1500. Roughly 5-10 s a move.", "About 1650. Roughly 15-30 s a move.",
+        "About 1850. Roughly a minute a move.", "About 2000. A few minutes a move.")
 cfg = [0, 4, 0, 0]  # opponent, level, colour, view
 ticks = 0           # idle loops, used to seed the random numbers
 

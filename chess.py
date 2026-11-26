@@ -110,8 +110,8 @@ def pick(title, items):
     c = 0
     while 1:
         G.row(x, 2, (0, title, G.MUTED))
-        for i, s in enumerate(items):
-            G.row(x, 3 + i, (0, ">" if i == c else "", G.ACCENT), (9, s, G.ACCENT if i == c else G.INK))
+        for i in range(len(items)):
+            G.row(x, 3 + i, (0, ">" if i == c else "", G.ACCENT), (9, items[i], G.ACCENT if i == c else G.INK))
         for i in range(3 + len(items), 9):
             G.row(x, i)
         show_screen()
@@ -157,7 +157,9 @@ def takeback():
 def move(m):
     pr = 5
     if (m >> 12) & 7 == 5:
-        pr = 5 - max(0, pick("Promote to", ("Queen", "Rook", "Bishop", "Knight")))
+        pr = 5 - pick("Promote to", ("Queen", "Rook", "Bishop", "Knight"))
+        if pr > 5:
+            return
     R.play(m, pr)
 
 

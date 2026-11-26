@@ -128,9 +128,11 @@ def square2(s):
         blit(chart2.SPR[(p & 7) - 1], x + ox, y + oy, PB if p & 8 else PW)
     elif s in dots:
         c = DOT[1 - ((s ^ (s >> 3)) & 1)]
-        for i, n in enumerate((2, 4, 6, 6, 4, 2)):
+        i = 8
+        for n in (2, 4, 6, 6, 4, 2):
             for k in range(n):
-                set_pixel(x + 11 - n // 2 + k, y + 8 + i, c)
+                set_pixel(x + 11 - n // 2 + k, y + i, c)
+            i += 1
 
 
 def board2():

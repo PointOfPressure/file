@@ -4,7 +4,7 @@
 
 1. Calculator limits: each program file fits the fx-CG100 editor (300 lines
    of 255 ASCII characters) and avoids syntax newer than MicroPython 1.9.4.
-2. Move generator: perft counts.
+2. Move generator: perft counts; every opening-book line is legal.
 3. 3D geometry: the integer maths in chgfx3.py matches tools/geom.py.
 4. Scripted games on the desktop simulator, comparing the incremental
    screen updates against a full redraw, pixel for pixel.
@@ -126,6 +126,19 @@ def perft():
     return "perft counts match on %d positions" % r.stdout.count("ok")
 
 
+def book():
+    sys.path[:0] = [ROOT]
+    import chrules as R
+    import chsearch as S
+    for line in R.BOOK:
+        R.new()
+        for i in range(0, len(line), 4):
+            mv = [m for m in S.legal(R.side) if R.sq((m >> 6) & 63) + R.sq(m & 63) == line[i:i + 4]]
+            assert len(mv) == 1, "book line %s: %s is not legal" % (line, line[i:i + 4])
+            R.play(mv[0])
+    return "%d opening lines are legal" % len(R.BOOK)
+
+
 def micropython():
     exe = shutil.which("micropython")
     if not exe:
@@ -140,5 +153,5 @@ if __name__ == "__main__":
     if len(sys.argv) > 2 and sys.argv[1] == "--scenario":
         scenario(sys.argv[2])
         sys.exit(0)
-    for step in (lint, perft, geometry, scenarios, micropython):
+    for step in (lint, perft, book, geometry, scenarios, micropython):
         print("%-12s %s" % (step.__name__, step()))

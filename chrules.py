@@ -6,15 +6,17 @@ from random import randint
 
 START = (4, 2, 3, 5, 6, 3, 2, 4, 1, 1, 1, 1, 1, 1, 1, 1) + (0,) * 32 + (9,) * 8 + (12, 10, 11, 13, 14, 11, 10, 12)
 
-# name, search depth, node budget, score noise, uses the opening book
-LEVELS = (("Beginner", 1, 400, 220, 0),
-          ("Novice", 2, 1500, 110, 0),
-          ("Casual", 2, 2500, 45, 1),
-          ("Improver", 3, 6000, 18, 1),
-          ("Club", 8, 3000, 0, 1),
-          ("Strong", 8, 9000, 0, 1),
-          ("Expert", 8, 25000, 0, 1),
-          ("Maximum", 8, 70000, 0, 1))
+# name, search depth, node budget, slip chance (%), slip size, uses the book.
+# A slip is a move chosen from a one-ply look with blurred scores: the kind of
+# mistake a person makes.  From level 5 up the bot never slips.
+LEVELS = (("Beginner", 1, 2000, 100, 180, 0),
+          ("Novice", 2, 1000, 70, 120, 0),
+          ("Casual", 2, 1500, 35, 80, 1),
+          ("Improver", 3, 2000, 8, 60, 1),
+          ("Club", 8, 3000, 0, 0, 1),
+          ("Strong", 8, 9000, 0, 0, 1),
+          ("Expert", 8, 25000, 0, 0, 1),
+          ("Maximum", 8, 70000, 0, 0, 1))
 
 BOOK = ("e2e4e7e5g1f3b8c6f1b5a7a6b5a4g8f6e1g1f8e7f1e1b7b5a4b3d7d6c2c3e8g8 "
         "e2e4e7e5g1f3b8c6f1b5g8f6e1g1f6e4d2d4e4d6b5c6d7c6d4e5d6f5 "
@@ -172,11 +174,12 @@ def book():
 
 def bot(lv, hook=None):
     # Pick a move for the side to move at level lv (0-7).
-    nm, d, lim, noise, bk = LEVELS[lv]
+    nm, d, lim, slip, noise, bk = LEVELS[lv]
     if bk:
         m = book()
         if m is not None:
             return m
     S.HOOK = hook
-    m, v = S.think(side, lim, d, noise, S.legal(side), keys)
-    return m
+    if randint(1, 100) <= slip:
+        return S.think(side, 2000, 1, noise, S.legal(side), keys)[0]
+    return S.think(side, lim, d, 0, S.legal(side), keys)[0]

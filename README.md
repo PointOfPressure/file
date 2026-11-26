@@ -48,38 +48,63 @@ check is red.
 
 The computer is an alpha-beta engine with quiescence search, null-move
 pruning, late-move reductions, killer moves and a 40-line opening book.
-Levels 1 to 4 search shallowly and add random error to their scores, so
-they make the kind of mistakes a person does. Levels 5 to 8 play the best
-move they find and differ only in how long they look.
+Levels 5 to 8 always play the best move they find and differ only in how
+many positions they examine. Levels 1 to 4 look less far ahead and sometimes
+"slip": they pick a move from a one-move look with blurred scores, which
+produces the kind of mistake a person makes rather than a random one.
 
-| Level | Name | Result in test matches | Thinks for (estimate) |
-| --- | --- | --- | --- |
-| 1 | Beginner | | instant |
-| 2 | Novice | | instant |
-| 3 | Casual | RESULT3 | about a second |
-| 4 | Improver | RESULT4 | a few seconds |
-| 5 | Club | RESULT5 | 5 to 10 seconds |
-| 6 | Strong | RESULT6 | 15 to 30 seconds |
-| 7 | Expert | RESULT7 | about a minute |
-| 8 | Maximum | RESULT8 | a few minutes |
+| Level | Name | How it plays | Rough rating | Thinks for (estimate) |
+| --- | --- | --- | --- | --- |
+| 1 | Beginner | One move ahead, badly blurred | | instant |
+| 2 | Novice | Two moves ahead, slips on most moves | | about a second |
+| 3 | Casual | Two moves ahead, slips on one move in three | 1200 | a second or two |
+| 4 | Improver | Three moves ahead, slips now and then | 1400 | a few seconds |
+| 5 | Club | 3,000 positions a move | 1500 | 5 to 10 seconds |
+| 6 | Strong | 9,000 positions a move | 1650 | 15 to 30 seconds |
+| 7 | Expert | 25,000 positions a move | 1850 | about a minute |
+| 8 | Maximum | 70,000 positions a move | 2000 | a few minutes |
 
-The results are 30-game matches against Stockfish 16 held to a fixed rating
-with its `UCI_Elo` setting (`tools/match.py`), so the ratings are on
-Stockfish's scale, which tracks computer rating lists more closely than
-over-the-board human ratings. Thirty games is a small sample: read each
-figure as give or take about 100 points.
+Where the ratings come from: matches against Stockfish 16 held to a fixed
+rating with its `UCI_Elo` setting, every move refereed by python-chess
+(`tools/match.py`).
+
+| Level | Opponent | Score |
+| --- | --- | --- |
+| 3 | Stockfish 1320 | 30 / 80 |
+| 4 | Stockfish 1320 | 31.5 / 50 |
+| 5 | Stockfish 1320 | 23.5 / 30 |
+| 5 | Stockfish 1500 | 13.5 / 30 |
+| 6 | Stockfish 1500 | 19.5 / 30 |
+| 6 | Stockfish 1700 | 15.5 / 30 |
+| 7 | Stockfish 1700 | 20.5 / 30 |
+| 7 | Stockfish 1900 | 16.5 / 30, then 9 / 20 with Stockfish on 1 s a move |
+| 8 | Stockfish 1900 | 17.5 / 30 |
+| 8 | Stockfish 2100 | 17 / 30, then 12 / 20 with Stockfish on 1 s a move |
+
+Stockfish had 0.2 seconds a move. Its limiter is calibrated for slower
+games, so the top two levels were run again with Stockfish on a full second;
+the scores stayed in the same range.
+
+Stockfish's limiter stops at 1320, so levels 1 and 2 are not rated. Instead
+each level was played against the one above it (`tools/ladder.py`, 40 games
+each): level 2 beat level 1 by 33.5 to 6.5, level 3 beat level 2 by 32 to 8,
+and level 4 beat level 3 by 31 to 9.
+
+Read the ratings as give or take 100 points. The samples are small, and
+they are on Stockfish's scale, which follows computer rating lists rather
+than over-the-board human ratings.
 
 Two limits worth knowing:
 
 - **This is not a master-strength engine, and Python on this calculator
   cannot run one.** The interpreter gets through a few hundred positions a
-  second. Level 8 beats most casual and club players; a strong club player
-  will beat it. Anything much stronger needs native code, which the fx-CG100
-  does not officially allow.
+  second. Level 8 should beat most club players; a strong one will beat it.
+  Anything much stronger needs native code, which the fx-CG100 does not
+  officially allow.
 - **The thinking times are estimates.** The Python app has no clock, so the
   levels are set by how many positions the engine examines, not by seconds,
-  and they have not been timed on a real calculator. If a level is too slow, press EXE
-  to make it play the best move found so far.
+  and they have not been timed on a real calculator. If a level is too slow,
+  press EXE to make it play the best move found so far.
 
 ![Computer thinking](docs/thinking.png)
 
@@ -131,4 +156,5 @@ python3 tools/makeart.py                     # rebuild sprites and fonts
 python3 tools/shots.py                       # rebuild the screenshots
 python3 tools/sim/run.py out exe e2 e4 shot:a   # drive the simulator by hand
 python3 tools/match.py 6 1900 30             # level 7 against Stockfish 1900
+python3 tools/ladder.py                      # each level against the one above
 ```

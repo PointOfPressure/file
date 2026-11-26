@@ -12,8 +12,11 @@ for _j in range(7, -1, -1):
     ROW.extend([_j] * (YR[_j] - YR[_j + 1]))
 clip = [0, 0, 384, 192]
 # Per row: the screen extent of any piece, relative to the square's centre.
-EXT = [(min(o[0] for o in r), min(o[1] for o in r), max(o[0] + o[2] for o in r), max(o[1] + o[3] for o in r))
-       for r in reversed(chart3.OFF)]
+EXT = []
+for _j in range(7, -1, -1):
+    _r = chart3.OFF[_j]
+    EXT.append((min([o[0] for o in _r]), min([o[1] for o in _r]),
+                max([o[0] + o[2] for o in _r]), max([o[1] + o[3] for o in _r])))
 
 
 def cell(s):
@@ -104,9 +107,11 @@ def marks(s):
     if s in G.dots and not B[s]:
         x, y = centre(i, j)
         c = G.DOT[1 - ((s ^ (s >> 3)) & 1)]
-        for k, n in enumerate((3, 5, 6, 5, 3) if j < 4 else (2, 4, 4, 4, 2)):
+        y -= 2
+        for n in ((3, 5, 6, 5, 3) if j < 4 else (2, 4, 4, 4, 2)):
             for d in range(-n, n + 1):
-                cp(x + d, y - 2 + k, c)
+                cp(x + d, y, c)
+            y += 1
 
 
 def piece(s, x0, y0, x1, y1):

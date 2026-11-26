@@ -158,7 +158,8 @@ def think(us, limit, maxd, noise, moves, seen):
     phase(us)
     sc = score(us)
     o = us ^ 8
-    order = sorted(moves, reverse=True)
+    order = list(moves)
+    order.sort(reverse=True)
     best = order[0]
     val = 0
     cur = None
